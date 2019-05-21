@@ -16,42 +16,26 @@ import { StacheDefineElement } from "can";
 
 class Slider extends StacheDefineElement {
   static define = {
+    first: String,
+    last: String,
+    nameChangeCount: {
+      resolve({ listenTo, resolve }) {
+        let count = resolve(0);
+        listenTo("fullName", () => resolve(++count));
+      }
+    }
   };
 
+  get fullName() {
+    return `${this.first} ${this.last}`;
+  }
+
   static view = `
+    <p>First Name: <input value:bind="first"></p>
+    <p>First Name: <input value:bind="first"></p>
+    <p>Full Name: {{fullName}}</p>
+    <p>Name has changed {{nameChangeCount}} times!</p>
   `;
-
-  constructor() {
-    super();
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-  }
-
-  construct() {
-    super.construct(); // call can-define-class mixin's construct
-  }
-
-  initialize() {
-    super.initialize(); // call can-define-class mixin's initialize
-  }
-
-  render() {
-    super.render(); // call can-stache mixin's render
-  }
-
-  connnect() {
-    const teardown = () => { };
-    return teardown;
-  }
-
-  disconnect() {
-  }
 }
 customElements.define("can-slide", Slider);
 
@@ -64,23 +48,34 @@ import QUnit from "steal-qunit";
 QUnit.module("slider");
 
 QUnit.test("basics", () => {
-  const slider = new Slider({ prop: "val" });
+  const slider = new Slider();
 
-  slider.initialize(); // viewmodel is ready
+  slider.addEventListener("nameChangeCount", ({ count }) => {
+    assert.equal(count, 1); // not dispatched by `initialize`
+  });
 
-  slider.render(); // view is ready
+  slider.initialize({ first: "Kevin", last: "McCallister" });
+  assert.equal(slider.fullName, "Kevin McCallister");
+
+  slider.last = "Phillips"
+  assert.equal(slider.fullName, "Kevin McCallister");
+
+  slider.render();
+  let paragraphs = slider.querySelectorAll("p");
+  assert.equal(p[2].textContent, "Kevin Phillips");
+  assert.equal(p[3].textContent, "Name has changed 1 times!");
 });
 ```
 
 ## Constructor
 
 ```js
-new ExtendedStacheDefineElement({ [key:String]: Any });
+new ExtendedStacheDefineElement();
 ```
 
 Issues:
 - ¿ what does `new MyElement(props)` do ?
-  - answer: Punt for now, decide if it should `initialize` or `initializeAndRender` later
+  - answer: throws for now, decide if it should `initialize` or `initializeAndRender` later
 
 ## Connected Callback
 
@@ -88,8 +83,6 @@ Issues:
 - props passed to `connectedCallback` get passed to `initialize`
 - If user overwrites `connectedCallback`, they're on their own to call super, handle disconnect, etc
 
-Issues:
-- 
 
 ### `initialize` hook
 
@@ -98,20 +91,19 @@ initialize({ [key:String]: Any }) { ... }
 ```
 
 - no events are dispatched during `initialize`
+- this uses the `define` property to set up getters/setters
 
-Issues:
-- ?
 
 ### `render` hook
 
 ```js
-render({ [key:String]: Any }) { ... }
+render({ [key:String]: Any }, nodeList?: NodeList ) { ... }
 ```
 
-Issues:
 - if `initialize` hasn't been called, calls it with props passed to `render`
 - if called twice, doesn't do anything the second time
-- should this take a NodeList?
+- optional `nodeList` can be passed and will be passed to `stache()` renderer
+
 
 ### `connect` hook
 
@@ -119,7 +111,6 @@ Issues:
 connect({ [key:String]: Any }) { ... }
 ```
 
-Issues:
 - if `render` hasn't been called, calls it with props passed to `connect`
 - can you return a teardown function?
   - answer: yes
@@ -130,23 +121,15 @@ Issues:
 - `stopListening` will be called _as well as_ any teardown function returned by `connected`
 - calls `disconnect` hook
 
-Issues:
-- 
 
 ### `disconnect` hook
 
-Issues:
-- ?
 
 ## StacheDefineElement `static define`
 
-Issues:
-- ?
 
 ## StacheDefineElement `static view`
 
-Issues:
-- ?
 
 
 ## Other issues
