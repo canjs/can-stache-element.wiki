@@ -1,13 +1,12 @@
 - [Constructor](#constructor)
-  - [`construct` hook](#construct-hook)
 - [Connected Callback](#connected-callback)
   - [`initialize` hook](#initialize-hook)
   - [`render` hook](#render-hook)
   - [`connect` hook](#connect-hook)
 - [Disonnected Callback](#disconnected-callback)
   - [`disconnect` hook](#disconnect-hook)
-- [StacheDefineElement `static define`](#stachedefineelement-static-define)
-- [StacheDefineElement `static view`](#stachedefineelement-static-view)
+<!-- - [StacheDefineElement `static define`](#stachedefineelement-static-define) -->
+<!-- - [StacheDefineElement `static view`](#stachedefineelement-static-view) -->
 
 ## Full Example
 
@@ -65,7 +64,11 @@ import QUnit from "steal-qunit";
 QUnit.module("slider");
 
 QUnit.test("basics", () => {
-  const slider = new Slider();
+  const slider = new Slider({ prop: "val" });
+
+  slider.initialize(); // viewmodel is ready
+
+  slider.render(); // view is ready
 });
 ```
 
@@ -76,44 +79,59 @@ new ExtendedStacheDefineElement({ [key:String]: Any });
 ```
 
 Issues:
-- ?
-
-### `construct` hook
-
-Issues:
-- ?
-
-```js
-StacheDefineElement.prototype.construct = function({ [key:String]: Any }) { ... }
-```
-
-Issues:
-- ?
+- ¿ what does `new MyElement(props)` do ?
+  - answer: Punt for now, decide if it should `initialize` or `initializeAndRender` later
 
 ## Connected Callback
 
+- calls `initialize`, `render`, `connect`
+- props passed to `connectedCallback` get passed to `initialize`
+- If user overwrites `connectedCallback`, they're on their own to call super, handle disconnect, etc
+
 Issues:
-- ?
+- 
 
 ### `initialize` hook
 
-Issues:
-- ?
+```js
+initialize({ [key:String]: Any }) { ... }
+```
 
-### `connect` hook
+- no events are dispatched during `initialize`
 
 Issues:
 - ?
 
 ### `render` hook
 
+```js
+render({ [key:String]: Any }) { ... }
+```
+
 Issues:
-- ?
+- if `initialize` hasn't been called, calls it with props passed to `render`
+- if called twice, doesn't do anything the second time
+- should this take a NodeList?
+
+### `connect` hook
+
+```js
+connect({ [key:String]: Any }) { ... }
+```
+
+Issues:
+- if `render` hasn't been called, calls it with props passed to `connect`
+- can you return a teardown function?
+  - answer: yes
+
 
 ## Disconnected Callback
 
+- `stopListening` will be called _as well as_ any teardown function returned by `connected`
+- calls `disconnect` hook
+
 Issues:
-- ?
+- 
 
 ### `disconnect` hook
 
@@ -129,3 +147,12 @@ Issues:
 
 Issues:
 - ?
+
+
+## Other issues
+
+- do we want to formalize (a `finalizeClass` method or something) how to call `_initDefines`?
+- support for passing `can-bind` stuff into `initialize`?
+  - if we do, you can cause a memory leak by passing props to the constructor (if this calls initialize automatically)
+- how does stache know what method to call?
+  - add a `can.lifecycle` (or something) symbol that points to `this`, which has an `initialize` method
