@@ -75,12 +75,13 @@ new ExtendedStacheDefineElement();
 
 Issues:
 - ¿ what does `new MyElement(props)` do ?
-  - answer: throws for now, decide if it should `initialize` or `initializeAndRender` later
+  - answer: [throws for now](https://github.com/canjs/can-stache-define-element/issues/new), decide if it should `initialize` or `initializeAndRender` later
+- [Remove `construct` hook](https://github.com/canjs/can-stache-define-element/issues/8)
 
 ## Connected Callback
 
 - calls `initialize`, `render`, `connect`
-- props passed to `connectedCallback` get passed to `initialize`
+- [props passed to `connectedCallback` get passed to `initialize`](https://github.com/canjs/can-stache-define-element/issues/9)
 - If user overwrites `connectedCallback`, they're on their own to call super, handle disconnect, etc
 
 
@@ -100,10 +101,12 @@ initialize({ [key:String]: Any }) { ... }
 render({ [key:String]: Any }, nodeList?: NodeList ) { ... }
 ```
 
-- if `initialize` hasn't been called, calls it with props passed to `render`
-- if called twice, doesn't do anything the second time
+- [if `initialize` hasn't been called, calls it with props passed to `render`](https://github.com/canjs/can-stache-define-element/issues/9)
+- [if called twice, doesn't do anything the second time](https://github.com/canjs/can-stache-define-element/issues/new)
 - optional `nodeList` can be passed and will be passed to `stache()` renderer
 
+Issue
+- [if `render` is passed a parent nodelist, what needs to happen when it is torn down?](https://github.com/canjs/can-stache-define-element/issues/11)
 
 ### `connect` hook
 
@@ -111,14 +114,14 @@ render({ [key:String]: Any }, nodeList?: NodeList ) { ... }
 connect({ [key:String]: Any }) { ... }
 ```
 
-- if `render` hasn't been called, calls it with props passed to `connect`
+- [if `render` hasn't been called, calls it with props passed to `connect`](https://github.com/canjs/can-stache-define-element/issues/9)
 - can you return a teardown function?
   - answer: yes
 
 
 ## Disconnected Callback
 
-- `stopListening` will be called _as well as_ any teardown function returned by `connected`
+- [`stopListening` will be called _as well as_ any teardown function returned by `connected`](https://github.com/canjs/can-stache-define-element/issues/12)
 - calls `disconnect` hook
 
 
