@@ -130,7 +130,7 @@ connect({ [key:String]: Any }) { ... }
 
 ### `disconnect` hook
 
-- this is a user hook. If implemented, you DO NOT need to call `super.connect()`.
+- this is a user hook. If implemented, you DO NOT need to call `super.disconnect()`.
 
 ## StacheDefineElement `static define`
 
