@@ -93,6 +93,7 @@ initialize({ [key:String]: Any }) { ... }
 
 - no events are dispatched during `initialize`
 - this uses the `define` property to set up getters/setters
+- this is an internal hook. If implemented, you must call `super.initialize()`.
 
 
 ### `render` hook
@@ -104,6 +105,7 @@ render({ [key:String]: Any }, nodeList?: NodeList ) { ... }
 - [if `initialize` hasn't been called, calls it with props passed to `render`](https://github.com/canjs/can-stache-define-element/issues/9)
 - [if called twice, doesn't do anything the second time](https://github.com/canjs/can-stache-define-element/issues/new)
 - optional `nodeList` can be passed and will be passed to `stache()` renderer
+- this is an internal hook. If implemented, you must call `super.render()`.
 
 Issue
 - [if `render` is passed a parent nodelist, what needs to happen when it is torn down?](https://github.com/canjs/can-stache-define-element/issues/11)
@@ -117,6 +119,7 @@ connect({ [key:String]: Any }) { ... }
 - [if `render` hasn't been called, calls it with props passed to `connect`](https://github.com/canjs/can-stache-define-element/issues/9)
 - can you return a teardown function?
   - answer: yes
+- this is a user hook. If implemented, you DO NOT need to call `super.connect()`.
 
 
 ## Disconnected Callback
@@ -127,6 +130,7 @@ connect({ [key:String]: Any }) { ... }
 
 ### `disconnect` hook
 
+- this is a user hook. If implemented, you DO NOT need to call `super.connect()`.
 
 ## StacheDefineElement `static define`
 
